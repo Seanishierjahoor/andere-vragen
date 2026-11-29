@@ -55,7 +55,7 @@ export default [
     "duurMinuten": 120,
     "locatie": "Studio de Bakkerij",
     "adres": "Bergweg 283, 3037 EM Rotterdam",
-    "thema": "",
+    "thema": "Uitstel",
     "capaciteit": 15
   },
   {
@@ -64,7 +64,7 @@ export default [
     "duurMinuten": 120,
     "locatie": "Studio de Bakkerij",
     "adres": "Bergweg 283, 3037 EM Rotterdam",
-    "thema": "",
+    "thema": "Nuttig",
     "capaciteit": 15
   }
 ];
