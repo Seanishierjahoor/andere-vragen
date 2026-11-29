@@ -1,6 +1,5 @@
 // Levert de lijst van komende samenkomsten met status "open" of "vol" —
 // nooit een aantal plekken, zodat de widget die informatie niet kan tonen.
-// "engels" is true zodra er iemand met een Engelstalige aanmelding een plek heeft.
 
 import { getStore } from "@netlify/blobs";
 import { storeNaam } from "./lib/omgeving.mjs";
@@ -26,7 +25,6 @@ export default async (req, context) => {
             adres: event.adres || "",
             thema: (event.thema || "").trim(),
             status: confirmedCount >= event.capaciteit ? "vol" : "open",
-            engels: confirmed.some((persoon) => persoon.lang === "en"),
           };
         })
     );
