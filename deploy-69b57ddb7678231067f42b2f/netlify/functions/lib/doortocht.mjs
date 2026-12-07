@@ -162,7 +162,7 @@ export function controleer(invoer) {
     if (!DATUM.test(b.datum || "")) return { fout: `Geef bij "${label}" een datum op.` };
     if (!tekst(b.soort, 200).trim()) return { fout: `Geef bij "${label}" de soort op, bijvoorbeeld Filosofisch gesprek.` };
     const eigenPlekken = (Array.isArray(b.plekken) ? b.plekken : []).filter((id) => plekIds.has(id));
-    if (!eigenPlekken.length) return { fout: `Kies bij "${label}" minstens één plek.` };
+    // Zonder plek mag ("plek volgt"): de pagina toont hem dan alleen in de index, zonder pin.
     ids.add(b.id);
     bijeenkomsten.push({
       id: b.id,
@@ -183,5 +183,7 @@ export function controleer(invoer) {
     });
   }
   bijeenkomsten.sort((a, b) => a.datum.localeCompare(b.datum));
-  return { gegevens: { versie: 2, plekken, bijeenkomsten } };
+  // Tot en met deze datum staat een bijeenkomst onder "Komt eraan"; latere data onder "Daarna". Leeg: alles onder Komt eraan.
+  const toonTot = DATUM.test(invoer.toonTot || "") ? invoer.toonTot : "";
+  return { gegevens: { versie: 2, toonTot, plekken, bijeenkomsten } };
 }

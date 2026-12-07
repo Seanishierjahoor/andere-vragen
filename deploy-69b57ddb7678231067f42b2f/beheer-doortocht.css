@@ -37,6 +37,9 @@
 .bh-paneel { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 @media (max-width: 860px) { .bh-paneel { grid-template-columns: 1fr; } }
 .bh-nieuw { width: 100%; margin-bottom: .75rem; }
+.bh-grens { display: grid; gap: .3rem; margin-bottom: .9rem; font-size: .85rem; font-weight: 600; }
+.bh-grens input { font: inherit; font-weight: 400; padding: .35rem .5rem; border: 1px solid var(--av-lijn-sterk); border-radius: 6px; background: #fff; }
+.bh-grens small { font-weight: 400; color: var(--av-petrol-zacht); }
 .bh-lijst { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
 .bh-lijst button { all: unset; box-sizing: border-box; display: grid; width: 100%; padding: .6rem .8rem; border-radius: 10px; border: 1.5px solid var(--av-lijn); background: var(--av-paper-licht); cursor: pointer; line-height: 1.35; }
 .bh-lijst button[aria-current=true] { border-color: var(--av-petrol); background: #fff; box-shadow: inset 4px 0 0 var(--av-coral); }

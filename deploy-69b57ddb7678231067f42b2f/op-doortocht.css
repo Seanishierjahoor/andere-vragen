@@ -169,6 +169,14 @@
 .dt-regel { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .15rem .6rem; align-items: start; width: 100%; padding: .55rem .35rem; border-radius: 4px; cursor: pointer; }
 .dt-regel:hover, .dt-regel.open { background: rgba(233, 106, 75, .12); }
 .dt-regel:focus-visible { outline: 2px solid var(--av-petrol); outline-offset: 2px; }
+.dt-regel.dt-zonder-plek { cursor: default; }
+.dt-regel.dt-zonder-plek:hover { background: none; }
+.dt-regel.dt-zonder-plek .dt-nr { color: var(--av-petrol-zacht); }
+.dt-daarna-knop { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: .5rem; width: 100%; cursor: pointer; border-radius: 4px; }
+.dt-daarna-knop:focus-visible { outline: 2px solid var(--av-petrol); outline-offset: 2px; }
+.dt-daarna-knop::after { content: "+"; margin-left: auto; font-size: 1rem; letter-spacing: 0; }
+.dt-daarna-knop[aria-expanded="true"]::after { content: "–"; }
+.dt-daarna-aantal { font-weight: 400; letter-spacing: 0; color: var(--av-petrol-zacht); }
 .dt-nr { font-family: var(--font-heading); font-size: 1.45rem; line-height: 1; color: var(--av-coral); grid-column: 1; grid-row: 1 / span 5; padding-top: .1rem; }
 .dt-regel > :not(.dt-nr):not(.dt-duim) { grid-column: 2; }
 .dt-regel .dt-bovenregel { font-size: .68rem; color: var(--av-petrol-zacht); }
@@ -610,3 +618,5 @@ body.balk-zichtbaar .dt-balkknop { opacity: 0; pointer-events: none; transition-
 .dt-artikel .dt-strook-citaat footer { font-family: var(--font-body); font-size: .9rem; color: var(--av-petrol-zacht); }
 /* Lange tekstkaart: breder */
 .dt-strook-tekst.lang { width: min(84cqw, 30rem); }
+.dt-index .dt-meer { margin: .5rem 0 .2rem .35rem; }
+.dt-index li[hidden] { display: none; }

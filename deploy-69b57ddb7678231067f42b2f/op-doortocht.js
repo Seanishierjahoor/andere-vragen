@@ -84,6 +84,12 @@ const DATUMRIJEN = EVENEMENTEN.flatMap((e) => e.data.map((d) => ({ e, d, m: e.mo
     .sort((a, b) => a.d.localeCompare(b.d));
 DATUMRIJEN.forEach((r, i) => { r.nr = String(i + 1).padStart(2, '0'); });
 const komtNog = (e) => e.data[e.data.length - 1] >= VANDAAG;
+// Tot en met deze datum (uit het beheer) staat een datum onder "Komt eraan", later onder "Daarna".
+const GRENS = /^\d{4}-\d{2}-\d{2}$/.test(gegevens?.toonTot || '') ? gegevens.toonTot : '9999-12-31';
+// Bijeenkomsten die nog geen plek hebben ("plek volgt"): alleen als regel in de index, zonder pin.
+const ZONDER_PLEK = (gegevens?.bijeenkomsten || [])
+    .filter((b) => b.datum >= VANDAAG && !(b.plekken || []).some((id) => PLEKKEN[id]))
+    .map((b) => ({ zonderPlek: true, b, d: b.datum }));
 const plekNamen = (e) => e.plekken.map((id) => PLEKKEN[id].naam).join(' × ');
 const plekRegel = (e) => e.plekken.length === 1 ? 'bij ' + PLEKKEN[e.plekken[0]].naam : plekNamen(e);
 // Naam en thema's van een bijeenkomst (eventueel alleen van bepaalde data) als HTML, zonder dubbelen en
@@ -483,7 +489,7 @@ for (const knop of filterKnoppen) knop.addEventListener('click', () => {
 // terug naar alles klapt hij weer uit, en van de ene groep naar de andere schuift de rij naar links weg
 // en schuift de nieuwe van rechts in beeld.
 const groepVak = (soort) => index.querySelector(`.dt-groep[data-groep="${soort}"]`);
-const zichtbaarBij = (vak, filter) => !filter || vak.dataset.groep === filter;
+const zichtbaarBij = (vak, filter) => !filter || vak.dataset.groep === filter || (filter === 'komt' && vak.dataset.groep === 'daarna');
 function klap(vak, open) {
     if (!vak || vak.hidden === !open) return Promise.resolve();
     if (RUSTIG.matches) { vak.hidden = !open; return Promise.resolve(); }
@@ -505,7 +511,11 @@ async function schuif(weg, erbij) {
         { duration: 340, easing: 'cubic-bezier(.2, .7, .2, 1)' }).finished;
 }
 function filterIndex(oud, nieuw) {
-    if (oud && nieuw && groepVak(oud) && groepVak(nieuw)) return schuif(groepVak(oud), groepVak(nieuw));
+    if (oud && nieuw && groepVak(oud) && groepVak(nieuw)) {
+        const daarna = groepVak('daarna');
+        if (daarna) klap(daarna, zichtbaarBij(daarna, nieuw));
+        return schuif(groepVak(oud), groepVak(nieuw));
+    }
     for (const vak of index.querySelectorAll('.dt-groep')) klap(vak, zichtbaarBij(vak, nieuw));
 }
 // De eerste keer dat de kaart opengaat, lichten alle samenwerkingslijnen even op en geeft de chip een puls:
@@ -756,15 +766,38 @@ for (const [id, g] of Object.entries(bubbelVan)) {
 
 // Een reeks die deels geweest is, staat in beide groepen met de bijbehorende data.
 for (const groep of [
-    { kop: 'Komt eraan', soort: 'komt', rijen: DATUMRIJEN.filter((r) => r.d >= VANDAAG) },
+    { kop: 'Komt eraan', soort: 'komt', rijen: [...DATUMRIJEN, ...ZONDER_PLEK].filter((r) => r.d >= VANDAAG && r.d <= GRENS).sort((a, b) => a.d.localeCompare(b.d)) },
+    { kop: 'Daarna', soort: 'daarna', rijen: [...DATUMRIJEN, ...ZONDER_PLEK].filter((r) => r.d > GRENS).sort((a, b) => a.d.localeCompare(b.d)) },
     { kop: 'Geweest', soort: 'geweest', rijen: DATUMRIJEN.filter((r) => r.d < VANDAAG).reverse() },
 ]) {
     if (!groep.rijen.length) continue;
     const kop = document.createElement('h2');
-    kop.innerHTML = `<span class="dt-stip ${groep.soort}" aria-hidden="true"></span>${groep.kop}`;
+    kop.innerHTML = `<span class="dt-stip ${groep.soort === 'geweest' ? 'geweest' : 'komt'}" aria-hidden="true"></span>${groep.kop}`;
     const lijst = document.createElement('ol');
-    for (const { e, d, m, nr } of groep.rijen) {
+    // "Daarna" is een eigen tab: dicht tot je erop klikt.
+    if (groep.soort === 'daarna') {
+        lijst.id = 'daarna-lijst';
+        lijst.hidden = true;
+        kop.innerHTML = `<button type="button" class="dt-daarna-knop" aria-expanded="false" aria-controls="daarna-lijst">${kop.innerHTML}<span class="dt-daarna-aantal">${groep.rijen.length}</span></button>`;
+        const knop = kop.querySelector('button');
+        knop.addEventListener('click', () => {
+            const open = knop.getAttribute('aria-expanded') !== 'true';
+            knop.setAttribute('aria-expanded', String(open));
+            lijst.hidden = !open;
+        });
+    }
+    for (const rij of groep.rijen) {
         const li = document.createElement('li');
+        if (rij.zonderPlek) {
+            li.innerHTML = `<div class="dt-regel dt-zonder-plek">
+                <span class="dt-nr" aria-hidden="true">·</span>
+                <span class="dt-bovenregel">${kortDatum(rij.d)}</span>
+                <span class="titel">Plek volgt</span>
+                <span class="sub">${veilig(rij.b.wat || rij.b.soort)}</span></div>`;
+            lijst.appendChild(li);
+            continue;
+        }
+        const { e, d, m, nr } = rij;
         const namen = naamEnThemaHtml(e, [d]);
         // Bij een samenwerking met een plek per datum: die plek voorop.
         const waar = m.plek && PLEKKEN[m.plek] && e.plekken.length > 1
@@ -790,6 +823,25 @@ for (const groep of [
     vak.className = 'dt-groep dt-groep-' + groep.soort;
     vak.dataset.groep = groep.soort;
     vak.append(kop, lijst);
+    // Geweest: de meest recente direct in beeld, de rest achter een knop. De pins blijven gewoon op de kaart.
+    const ZICHTBAAR = 4;
+    if (groep.soort === 'geweest' && groep.rijen.length > ZICHTBAAR) {
+        const verborgen = [...lijst.children].slice(ZICHTBAAR);
+        verborgen.forEach((li) => { li.hidden = true; });
+        const meer = document.createElement('button');
+        meer.type = 'button';
+        meer.className = 'dt-knop dt-knop-klein dt-meer';
+        meer.setAttribute('aria-expanded', 'false');
+        const tekst = (open) => open ? 'Toon minder' : `Toon alle ${groep.rijen.length}`;
+        meer.textContent = tekst(false);
+        meer.addEventListener('click', () => {
+            const open = meer.getAttribute('aria-expanded') !== 'true';
+            meer.setAttribute('aria-expanded', String(open));
+            verborgen.forEach((li) => { li.hidden = !open; });
+            meer.textContent = tekst(open);
+        });
+        vak.append(meer);
+    }
     index.append(vak);
 }
 if (!gegevens) index.innerHTML = '<p class="dt-leeg">De bijeenkomsten konden even niet geladen worden. <button type="button" class="dt-knop dt-knop-klein" onclick="location.reload()">Opnieuw laden</button></p>';

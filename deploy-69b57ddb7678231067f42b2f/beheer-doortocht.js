@@ -99,8 +99,10 @@ async function inloggen(ww) {
     const uitLink = decodeURIComponent((location.hash.match(/^#bijeenkomst\/(.+)$/) || [])[1] || '');
     gekozenEvenement = gegevens.bijeenkomsten.some((e) => e.id === uitLink) ? uitLink : (eerstVolgende() || gesorteerdeEvenementen()[0])?.id || null;
     gekozenPlek = gegevens.plekken[0]?.id || null;
+    $('toon-tot').value = gegevens.toonTot || '';
     tekenAlles();
 }
+$('toon-tot').addEventListener('change', () => { gegevens.toonTot = $('toon-tot').value; markeerGewijzigd(); });
 
 $('inloggen').addEventListener('submit', async (e) => {
     e.preventDefault();

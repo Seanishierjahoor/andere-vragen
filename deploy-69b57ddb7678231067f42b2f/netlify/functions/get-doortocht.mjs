@@ -8,7 +8,7 @@ export default async (req, context) => {
     const opgeslagen = await getStore(gegevensStore(context)).get(GEGEVENS_SLEUTEL, { type: "json" });
     const gegevens = zetOm(opgeslagen) || START;
     const bijeenkomsten = gegevens.bijeenkomsten.filter((b) => b.zichtbaar !== false);
-    return json({ ok: true, plekken: gegevens.plekken, bijeenkomsten }, 200, { "Cache-Control": "public, max-age=60" });
+    return json({ ok: true, toonTot: gegevens.toonTot || "", plekken: gegevens.plekken, bijeenkomsten }, 200, { "Cache-Control": "public, max-age=60" });
   } catch (error) {
     console.error("Error in get-doortocht:", error);
     return json({ ok: false, error: "Interne fout." }, 500);
