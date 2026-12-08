@@ -11,7 +11,7 @@ import { isProductie, storeNaam } from "./lib/omgeving.mjs";
 import { AFZENDER, ANTWOORD_ADRES } from "./lib/mail.mjs";
 import { afmeldMail, plekVrijMail } from "./lib/mails.mjs";
 import { icsBijlage } from "./lib/agenda.mjs";
-import samenkomsten from "./data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./lib/samenkomsten-lijst.mjs";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
@@ -59,7 +59,7 @@ export default async (req, context) => {
       return json({ ok: false, error: "Ongeldige aanvraag." }, 400);
     }
 
-    const event = samenkomsten.find((e) => e.id === eventId);
+    const event = (await alleSamenkomsten(context)).find((e) => e.id === eventId);
     if (!event) return json({ ok: false, error: "Onbekende samenkomst." }, 404);
 
     const store = getStore(storeNaam(context));

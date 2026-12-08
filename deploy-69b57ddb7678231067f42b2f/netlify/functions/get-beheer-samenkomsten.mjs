@@ -5,7 +5,7 @@
 import { wachtwoordKlopt } from "./lib/wachtwoord.mjs";
 import { getStore } from "@netlify/blobs";
 import { storeNaam } from "./lib/omgeving.mjs";
-import samenkomsten from "./data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./lib/samenkomsten-lijst.mjs";
 import instellingen from "./data/instellingen.mjs";
 
 export default async (req, context) => {
@@ -32,6 +32,7 @@ export default async (req, context) => {
     }
 
     const store = getStore(storeNaam(context));
+    const samenkomsten = await alleSamenkomsten(context);
     const samenkomstenMetAanmeldingen = await Promise.all(
       samenkomsten.map(async (event) => {
         const [confirmed, wachtlijst] = await Promise.all([

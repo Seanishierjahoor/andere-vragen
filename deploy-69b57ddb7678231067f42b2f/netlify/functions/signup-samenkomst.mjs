@@ -8,7 +8,7 @@ import { isProductie, storeNaam } from "./lib/omgeving.mjs";
 import { AFZENDER, ANTWOORD_ADRES } from "./lib/mail.mjs";
 import { bevestigingsMail, wachtlijstMail } from "./lib/mails.mjs";
 import { icsBijlage } from "./lib/agenda.mjs";
-import samenkomsten from "./data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./lib/samenkomsten-lijst.mjs";
 import instellingen from "./data/instellingen.mjs";
 
 // Teksten die de aanmelder te zien krijgt (foutmeldingen en bevestigingsmail), per taal.
@@ -57,6 +57,7 @@ export default async (req, context) => {
       );
     }
 
+    const samenkomsten = await alleSamenkomsten(context);
     const event = samenkomsten.find((e) => e.id === eventId);
     if (!event || new Date(event.start).getTime() <= Date.now()) {
       return new Response(
@@ -78,7 +79,7 @@ export default async (req, context) => {
     const alreadyHere = confirmedList.some((e) => e.email === email) || waitlistList.some((e) => e.email === email);
 
     if (!alreadyHere && instellingen.eenPerKeer) {
-      const conflict = await findActiveRegistrationElsewhere(store, event.id, email);
+      const conflict = await findActiveRegistrationElsewhere(store, samenkomsten, event.id, email);
       if (conflict) {
         return new Response(
           JSON.stringify({
@@ -159,7 +160,7 @@ export default async (req, context) => {
   }
 };
 
-async function findActiveRegistrationElsewhere(store, currentEventId, email) {
+async function findActiveRegistrationElsewhere(store, samenkomsten, currentEventId, email) {
   const now = Date.now();
   const others = samenkomsten.filter((e) => e.id !== currentEventId && new Date(e.start).getTime() > now);
   for (const other of others) {

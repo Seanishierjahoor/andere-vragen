@@ -180,6 +180,8 @@ export function controleer(invoer) {
       omslagFocus: { x: procent(b.omslagFocus?.x), y: procent(b.omslagFocus?.y) },
       blokken: schoneBlokken(b.blokken),
       zichtbaar: b.zichtbaar !== false,
+      // Komt hij (tot de datumgrens) bij de samenkomsten met aanmelden? Zonder keuze: alleen een Filosofisch gesprek.
+      aanmelden: typeof b.aanmelden === "boolean" ? b.aanmelden : /filosofisch gesprek/i.test(b.soort || ""),
     });
   }
   bijeenkomsten.sort((a, b) => a.datum.localeCompare(b.datum));

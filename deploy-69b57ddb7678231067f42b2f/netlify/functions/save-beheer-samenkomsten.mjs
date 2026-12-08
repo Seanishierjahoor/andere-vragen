@@ -6,6 +6,7 @@
 
 import { wachtwoordKlopt } from "./lib/wachtwoord.mjs";
 import { gitBranch } from "./lib/omgeving.mjs";
+import { komtUitDoortocht } from "./lib/samenkomsten-lijst.mjs";
 
 const OWNER = "Seanishierjahoor";
 const REPO = "andere-vragen";
@@ -19,7 +20,9 @@ export default async (req, context) => {
   }
 
   try {
-    const { password, samenkomsten, instellingen } = await req.json();
+    const { password, samenkomsten: alles, instellingen } = await req.json();
+    // Samenkomsten uit Op doortocht worden daar beheerd: nooit in het bestand schrijven.
+    const samenkomsten = Array.isArray(alles) ? alles.filter((e) => !komtUitDoortocht(e)) : alles;
 
     const EDITOR_PASSWORD = Netlify.env.get("EDITOR_PASSWORD");
     const GITHUB_TOKEN = Netlify.env.get("GITHUB_TOKEN");

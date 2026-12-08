@@ -291,6 +291,7 @@ function tekenEvenement() {
                 veld(e, 'reeks', 'Reeks (optioneel)', { naWijzig: lijstBij, lijst: 'reeksen', hulp: 'Hoort deze bijeenkomst bij andere? Geef ze dezelfde reeks, bijvoorbeeld "Te gast bij SAP". In het archief staan ze dan samen.' })),
             h('div', { class: 'bh-vinkjes' },
                 h('label', {}, h('input', { type: 'checkbox', checked: e.zichtbaar !== false, onchange: (ev) => { e.zichtbaar = ev.target.checked; markeerGewijzigd(); lijstBij(); } }), 'Zichtbaar op de site'),
+                h('label', { title: 'Tot de datumgrens komt deze avond vanzelf bij de samenkomsten (gesprek 19:00, mee-eten 18:00, 15 plekken)' }, h('input', { type: 'checkbox', checked: typeof e.aanmelden === 'boolean' ? e.aanmelden : /filosofisch gesprek/i.test(e.soort || ''), onchange: (ev) => { e.aanmelden = ev.target.checked; markeerGewijzigd(); } }), 'Aanmelden via samenkomsten'),
             ),
         ),
     );

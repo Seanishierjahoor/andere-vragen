@@ -2,7 +2,7 @@
 // er precies één: wie al een herinnering kreeg, wordt bijgehouden in Blobs
 // (`<id>::herinnerd`), zodat een tweede run niemand dubbel mailt.
 
-import samenkomsten from "../data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./samenkomsten-lijst.mjs";
 import { herinneringsMail } from "./mails.mjs";
 import { AFZENDER, ANTWOORD_ADRES } from "./mail.mjs";
 
@@ -17,9 +17,9 @@ export function uurNL(date = new Date()) {
   return Number(date.toLocaleString("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }));
 }
 
-export function samenkomstenVanMorgen(nu = new Date()) {
+export async function samenkomstenVanMorgen(context, nu = new Date()) {
   const morgen = datumNL(new Date(nu.getTime() + 24 * 60 * 60 * 1000));
-  return samenkomsten.filter((e) => datumNL(new Date(e.start)) === morgen);
+  return (await alleSamenkomsten(context)).filter((e) => datumNL(new Date(e.start)) === morgen);
 }
 
 export async function stuur({ RESEND_API_KEY, naar, mail, prefix }) {

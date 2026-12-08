@@ -3,13 +3,14 @@
 
 import { getStore } from "@netlify/blobs";
 import { storeNaam } from "./lib/omgeving.mjs";
-import samenkomsten from "./data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./lib/samenkomsten-lijst.mjs";
 
 export default async (req, context) => {
   try {
     const store = getStore(storeNaam(context));
     const nu = Date.now();
 
+    const samenkomsten = await alleSamenkomsten(context);
     const events = await Promise.all(
       samenkomsten
         .filter((event) => new Date(event.start).getTime() > nu)

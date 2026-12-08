@@ -54,6 +54,8 @@
         }
         .event-row .field { display: flex; flex-direction: column; gap: 0.25rem; }
         .event-row .field.full { grid-column: 1 / -1; }
+        .event-row.uit-doortocht { opacity: .85; border-style: dashed; }
+        .uit-doortocht-noot { margin: 0; font-size: .85rem; }
         label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #5a5a5a; }
         input[type="datetime-local"], input[type="number"], input[type="text"] {
             font-family: inherit;
@@ -235,6 +237,13 @@
                     samenkomsten.splice(index, 1);
                     renderEvents();
                 });
+
+                // Komt uit Op doortocht: alleen bekijken, aanpassen gebeurt daar.
+                if (event.bron === 'doortocht') {
+                    row.classList.add('uit-doortocht');
+                    row.querySelectorAll('input').forEach(function (input) { input.disabled = true; });
+                    row.querySelector('.row-footer').innerHTML = '<p class="uit-doortocht-noot">Uit Op doortocht. Datum, plek en thema pas je aan in <a href="/beheer-doortocht.html">Beheer Op doortocht</a>.</p>';
+                }
 
                 eventsEl.appendChild(row);
             });

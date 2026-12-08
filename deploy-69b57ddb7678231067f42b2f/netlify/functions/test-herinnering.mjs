@@ -5,7 +5,7 @@
 //   controleren zonder op 10:00 te wachten)
 
 import { getStore } from "@netlify/blobs";
-import samenkomsten from "./data/samenkomsten.mjs";
+import { alleSamenkomsten } from "./lib/samenkomsten-lijst.mjs";
 import { wachtwoordKlopt } from "./lib/wachtwoord.mjs";
 import { isProductie, storeNaam } from "./lib/omgeving.mjs";
 import { stuurVoorbeeld, verstuurHerinneringen } from "./lib/herinnering.mjs";
@@ -25,7 +25,7 @@ export default async (req, context) => {
     const RESEND_API_KEY = Netlify.env.get("RESEND_API_KEY");
     if (!RESEND_API_KEY) return json({ ok: false, error: "RESEND_API_KEY ontbreekt op deze site." }, 500);
 
-    const event = samenkomsten.find((e) => e.id === eventId);
+    const event = (await alleSamenkomsten(context)).find((e) => e.id === eventId);
     if (!event) return json({ ok: false, error: "Onbekende samenkomst." }, 400);
 
     const prefix = isProductie(context) ? "" : "[TEST] ";

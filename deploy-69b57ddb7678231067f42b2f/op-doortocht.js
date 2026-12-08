@@ -452,9 +452,14 @@ function teken() {
     for (const [id, g] of Object.entries(bubbelVan)) {
         g.classList.toggle('open', plekken.has(id));
         g.classList.toggle('partner', partners.has(id) && !plekken.has(id));
-        // Bovenop de andere pins, maar alleen verplaatsen als het nodig is: tijdens een klik zou dat de klik breken.
-        if (plekken.has(id) && bubbels.lastElementChild !== g) bubbels.appendChild(g);
     }
+    // Open pins bovenop de andere, de aangewezen pin helemaal boven. Alleen verplaatsen als de volgorde nog niet
+    // klopt: elk verplaatsen tijdens een klik breekt die klik (zo werd een tweede pin onklikbaar als er al een open was).
+    const zweefIds = zweef?.plekken || [];
+    const boven = [...new Set([...(vast?.plekken || []).filter((id) => !zweefIds.includes(id)), ...zweefIds])]
+        .map((id) => bubbelVan[id]).filter(Boolean);
+    const staart = [...bubbels.children].slice(-boven.length);
+    if (boven.length && boven.some((g, i) => staart[i] !== g)) boven.forEach((g) => bubbels.appendChild(g));
     for (const [id, lijst] of Object.entries(lijnenVan)) lijst.forEach((l) => l.classList.toggle('aan', evenementen.has(id)));
     index.querySelectorAll('[data-rij]').forEach((k) => k.classList.toggle('open', regels.has(k.dataset.rij)));
 }

@@ -16,7 +16,7 @@ export default async (req, context) => {
     return new Response("RESEND_API_KEY ontbreekt.", { status: 500 });
   }
 
-  const events = samenkomstenVanMorgen();
+  const events = await samenkomstenVanMorgen(context);
   if (!events.length) return new Response("Morgen geen samenkomst.", { status: 200 });
 
   const resultaat = await verstuurHerinneringen({
