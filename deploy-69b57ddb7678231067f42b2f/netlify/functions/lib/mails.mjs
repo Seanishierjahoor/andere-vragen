@@ -49,6 +49,17 @@ const T = {
       afsluiting: "Hartelijke groet,",
     },
 
+    geannuleerd: {
+      onderwerp: (datum) => `Gaat niet door: ${datum} | andere vragen`,
+      titel: "Deze avond gaat niet door",
+      alineas: (eten, { datumTekst }) => [
+        `Helaas moeten we de samenkomst van ${datumTekst} annuleren. Je aanmelding vervalt daarmee, je hoeft verder niets te doen.`,
+        "Sorry voor het ongemak. Hopelijk zien we je bij een volgende avond:",
+        knop("Bekijk de volgende samenkomsten", "https://andere-vragen.nl/"),
+      ],
+      afsluiting: "Hartelijke groet,",
+    },
+
     wachtlijst: {
       onderwerp: (datum) => `Je staat op de wachtlijst voor ${datum} | andere vragen`,
       titel: "Je staat op de wachtlijst",
@@ -113,6 +124,17 @@ const T = {
       alineas: (eten, { datumTekst }) => [
         `You're no longer signed up for ${datumTekst}. A pity you can't make it!`,
         "Hopefully see you another time. The site shows when the next gatherings are:",
+        knop("See the next gatherings", "https://andere-vragen.nl/gatherings.html"),
+      ],
+      afsluiting: "Warm regards,",
+    },
+
+    geannuleerd: {
+      onderwerp: (datum) => `Cancelled: ${datum} | andere vragen`,
+      titel: "This evening is cancelled",
+      alineas: (eten, { datumTekst }) => [
+        `Unfortunately we have to cancel the gathering of ${datumTekst}. Your sign-up lapses, there's nothing you need to do.`,
+        "Sorry for the inconvenience. Hopefully see you at another evening:",
         knop("See the next gatherings", "https://andere-vragen.nl/gatherings.html"),
       ],
       afsluiting: "Warm regards,",
@@ -263,7 +285,7 @@ ${p(afsluiting, "margin-top:24px;")}
 function maak(soort, { naam, eten, event, lang, herinneringKomt = true }) {
   const t = T[lang] || T.nl;
   const s = t[soort];
-  const metInfo = soort !== "wachtlijst" && soort !== "afmelding";
+  const metInfo = !["wachtlijst", "afmelding", "geannuleerd"].includes(soort);
   const { html, text } = opmaak({
     titel: s.titel,
     aanhef: t.hoi(voornaam(naam)),
@@ -281,3 +303,4 @@ export const wachtlijstMail = (gegevens) => maak("wachtlijst", gegevens);
 export const herinneringsMail = (gegevens) => maak("herinnering", gegevens);
 export const plekVrijMail = (gegevens) => maak("plek", gegevens);
 export const afmeldMail = (gegevens) => maak("afmelding", gegevens);
+export const annuleerMail = (gegevens) => maak("geannuleerd", gegevens);
