@@ -1,4 +1,4 @@
-// Levert de lijst van komende samenkomsten met status "open" of "vol" —
+// Levert de lijst van komende samenkomsten met status "open", "vol" of "afgelast" —
 // nooit een aantal plekken, zodat de widget die informatie niet kan tonen.
 
 import { getStore } from "@netlify/blobs";
@@ -25,7 +25,7 @@ export default async (req, context) => {
             locatie: event.locatie,
             adres: event.adres || "",
             thema: (event.thema || "").trim(),
-            status: confirmedCount >= event.capaciteit ? "vol" : "open",
+            status: event.afgelast ? "afgelast" : confirmedCount >= event.capaciteit ? "vol" : "open",
           };
         })
     );

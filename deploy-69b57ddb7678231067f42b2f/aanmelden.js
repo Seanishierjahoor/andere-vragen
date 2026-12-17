@@ -14,6 +14,8 @@
             laadFout: 'De data konden niet geladen worden. Herlaad de pagina of mail naar ' + CONTACT + '.',
             kiesDatum: 'Kies een datum',
             wachtlijstOptie: ' · WACHTLIJST',
+            afgelastOptie: ' · AFGELAST',
+            afgelast: 'Afgelast: deze avond gaat helaas niet door. Kies een andere datum.',
             knopAanmelden: 'Aanmelden',
             knopWachtlijst: 'Op de wachtlijst',
             thema: 'Thema: ',
@@ -39,6 +41,8 @@
             laadFout: 'The dates could not be loaded. Reload the page or email ' + CONTACT + '.',
             kiesDatum: 'Pick a date',
             wachtlijstOptie: ' · WAITING LIST',
+            afgelastOptie: ' · CANCELLED',
+            afgelast: 'Cancelled: unfortunately this evening is not going ahead. Please pick another date.',
             knopAanmelden: 'Sign up',
             knopWachtlijst: 'Join the waiting list',
             thema: 'Theme: ',
@@ -155,12 +159,15 @@
             var select = maak('select');
             select.id = 'datum';
             select.setAttribute('aria-describedby', 'datum-details');
-            // De eerstvolgende datum staat standaard geselecteerd (events zijn op datum gesorteerd).
+            // De eerstvolgende datum die niet is afgelast staat standaard geselecteerd (events zijn op datum gesorteerd).
             events.forEach(function (ev) {
-                var option = maak('option', '', formatDatumTijd(ev.start).datum + (ev.status === 'vol' ? T.wachtlijstOptie : ''));
+                var achter = ev.status === 'vol' ? T.wachtlijstOptie : ev.status === 'afgelast' ? T.afgelastOptie : '';
+                var option = maak('option', '', formatDatumTijd(ev.start).datum + achter);
                 option.value = ev.id;
                 select.appendChild(option);
             });
+            var eersteOpen = events.filter(function (e) { return e.status !== 'afgelast'; })[0];
+            if (eersteOpen) select.value = eersteOpen.id;
 
             var details = maak('div', 'av-datumdetails');
             details.id = 'datum-details';
@@ -170,7 +177,9 @@
                 var ev = events.filter(function (e) { return e.id === select.value; })[0];
                 eventIdInput.value = ev ? ev.id : '';
                 var vol = !!ev && ev.status === 'vol';
+                var afgelast = !!ev && ev.status === 'afgelast';
                 submitBtn.textContent = vol ? T.knopWachtlijst : T.knopAanmelden;
+                submitBtn.disabled = afgelast;
                 details.innerHTML = '';
                 if (!ev) {
                     details.hidden = true;
@@ -186,6 +195,7 @@
                     details.appendChild(adres);
                 }
                 if (vol) details.appendChild(maak('span', 'av-datum-status', T.vol));
+                if (afgelast) details.appendChild(maak('span', 'av-datum-status afgelast', T.afgelast));
                 details.hidden = false;
                 hideError();
             };
@@ -233,6 +243,11 @@
 
             if (!eventIdInput.value) {
                 showError(T.eerstDatum);
+                return;
+            }
+            var gekozen = events.filter(function (e) { return e.id === eventIdInput.value; })[0];
+            if (gekozen && gekozen.status === 'afgelast') {
+                showError(T.afgelast);
                 return;
             }
 

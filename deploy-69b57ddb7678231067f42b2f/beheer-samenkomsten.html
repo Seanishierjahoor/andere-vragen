@@ -215,6 +215,10 @@
                         '<label>Capaciteit</label>' +
                         '<input type="number" min="1" data-field="capaciteit" value="' + event.capaciteit + '">' +
                     '</div>' +
+                    '<div class="field">' +
+                        '<label><input type="checkbox" data-field="afgelast"' + (event.afgelast ? ' checked' : '') + '> Afgelast</label>' +
+                        '<p style="font-size:0.8125rem;color:#5a5a5a;margin:0.3rem 0 0">Blijft zichtbaar met "Afgelast", aanmelden kan niet meer. Er gaat geen mail uit.</p>' +
+                    '</div>' +
                     '<div class="row-footer">' +
                         '<button type="button" class="btn-danger" data-action="remove">Verwijderen</button>' +
                     '</div>';
@@ -224,6 +228,9 @@
                         var field = input.getAttribute('data-field');
                         if (field === 'start') {
                             samenkomsten[index].start = localInputToIso(input.value);
+                        } else if (field === 'afgelast') {
+                            if (input.checked) samenkomsten[index].afgelast = true;
+                            else delete samenkomsten[index].afgelast;
                         } else if (field === 'duurMinuten' || field === 'capaciteit') {
                             samenkomsten[index][field] = parseInt(input.value, 10) || 0;
                         } else {

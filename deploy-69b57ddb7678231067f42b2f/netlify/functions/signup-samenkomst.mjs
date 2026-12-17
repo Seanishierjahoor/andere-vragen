@@ -16,6 +16,7 @@ const TEKSTEN = {
   nl: {
     missingFields: "Naam, e-mail en een gekozen datum zijn verplicht.",
     unknownEvent: "Deze samenkomst bestaat niet (meer).",
+    cancelled: "Deze avond is helaas afgelast. Kies een andere datum.",
     alreadyRegistered: (wanneer) =>
       `Je bent al aangemeld voor de samenkomst op ${wanneer}. Voor nu kun je je maar voor één samenkomst tegelijk inschrijven. Kom een volgende keer gerust opnieuw langs.`,
     serverError: "Er ging iets mis. Probeer het later opnieuw.",
@@ -23,6 +24,7 @@ const TEKSTEN = {
   en: {
     missingFields: "Name, email and a chosen date are required.",
     unknownEvent: "This gathering no longer exists.",
+    cancelled: "Unfortunately this evening has been cancelled. Please choose another date.",
     alreadyRegistered: (wanneer) =>
       `You're already signed up for the gathering on ${wanneer}. For now you can only sign up for one gathering at a time. Feel free to come back after that one.`,
     serverError: "Something went wrong. Please try again later.",
@@ -62,6 +64,13 @@ export default async (req, context) => {
     if (!event || new Date(event.start).getTime() <= Date.now()) {
       return new Response(
         JSON.stringify({ error: "unknown_event", message: t.unknownEvent }),
+        { status: 400 }
+      );
+    }
+
+    if (event.afgelast) {
+      return new Response(
+        JSON.stringify({ error: "cancelled", message: t.cancelled }),
         { status: 400 }
       );
     }

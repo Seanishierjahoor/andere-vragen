@@ -125,11 +125,12 @@ function serializeSamenkomsten(samenkomsten) {
 // - thema: vrije tekst, mag leeg zijn (dan toont de site "wordt nog aangekondigd")
 // - capaciteit: aantal plekken; wordt nooit als getal getoond, alleen gebruikt om
 //   "open"/"vol" te bepalen
+// - afgelast: true = de avond gaat niet door; blijft zichtbaar met "Afgelast", aanmelden kan niet meer
 
 `;
   // Alleen de planningsvelden serialiseren — confirmed/wachtlijst (indien meegestuurd
   // door een client die ze ook toont) leven in Blobs, niet in dit bronbestand.
-  const planning = samenkomsten.map(({ id, start, duurMinuten, locatie, adres, thema, capaciteit }) => ({
+  const planning = samenkomsten.map(({ id, start, duurMinuten, locatie, adres, thema, capaciteit, afgelast }) => ({
     id,
     start,
     duurMinuten,
@@ -137,6 +138,7 @@ function serializeSamenkomsten(samenkomsten) {
     adres: (adres || "").trim(),
     thema: (thema || "").trim(),
     capaciteit,
+    ...(afgelast === true ? { afgelast: true } : {}),
   }));
   return header + "export default " + JSON.stringify(planning, null, 2) + ";\n";
 }

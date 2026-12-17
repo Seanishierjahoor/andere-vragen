@@ -11,6 +11,7 @@
 // - thema: vrije tekst, mag leeg zijn (dan toont de site "wordt nog aangekondigd")
 // - capaciteit: aantal plekken; wordt nooit als getal getoond, alleen gebruikt om
 //   "open"/"vol" te bepalen
+// - afgelast: true = de avond gaat niet door; blijft zichtbaar met "Afgelast", aanmelden kan niet meer
 
 export default [
   {
@@ -65,6 +66,7 @@ export default [
     "locatie": "Studio de Bakkerij",
     "adres": "Bergweg 283, 3037 EM Rotterdam",
     "thema": "Nuttig",
-    "capaciteit": 15
+    "capaciteit": 15,
+    "afgelast": true
   }
 ];

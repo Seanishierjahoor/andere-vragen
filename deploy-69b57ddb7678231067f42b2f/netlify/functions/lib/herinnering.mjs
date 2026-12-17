@@ -19,7 +19,7 @@ export function uurNL(date = new Date()) {
 
 export async function samenkomstenVanMorgen(context, nu = new Date()) {
   const morgen = datumNL(new Date(nu.getTime() + 24 * 60 * 60 * 1000));
-  return (await alleSamenkomsten(context)).filter((e) => datumNL(new Date(e.start)) === morgen);
+  return (await alleSamenkomsten(context)).filter((e) => !e.afgelast && datumNL(new Date(e.start)) === morgen);
 }
 
 export async function stuur({ RESEND_API_KEY, naar, mail, prefix }) {
